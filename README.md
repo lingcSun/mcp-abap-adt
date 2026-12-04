@@ -1,6 +1,8 @@
 # mcp-abap-adt
 
-An MCP server that exposes SAP ABAP development via the ADT (ABAP Development Tools) REST APIs to LLM clients. It wraps [`@lingc-sun/abap-adt-api`](https://github.com/lingcSun/abap-adt-api) and offers **129 tools** (plus `healthcheck` and `readResultPage`) covering the full ABAP development workflow: object CRUD, source read/write, syntax check, activation, locking, transports, DDIC inspection, Open SQL queries, ATC, debugging, traces, unit tests, refactoring and Git integration — all through one SAP session owned by a trusted local stdio client. SAP authorizations determine what that session can read or change.
+An MCP server that exposes SAP ABAP development via the ADT (ABAP Development Tools) REST APIs to LLM clients. It wraps [`@lingc-sun/abap-adt-api`](https://github.com/lingcSun/abap-adt-api) and offers **133 tools** (plus `healthcheck` and `readResultPage`) covering the full ABAP development workflow: object CRUD, source read/write, syntax check, activation, locking, transports, DDIC inspection, Open SQL queries, ATC, debugging, traces, unit tests, refactoring and Git integration — all through one SAP session owned by a trusted local stdio client. SAP authorizations determine what that session can read or change.
+
+ZADT polyfill tools (`zadt_probe`, `zadt_discovery`, `zadt_get_textelements`, `zadt_set_textelements`) use [`@lingc-sun/abap-zadt-api`](https://github.com/lingcSun/abap-zadt-api) against `/sap/bc/zadt_api` only — they never rewrite or fall back from `/sap/bc/adt`. They need the ZADT-API service active in SICF and run in the same SAP session as the ADT tools, so a lock taken through `lock` is valid for `zadt_set_textelements`.
 
 Published on npm as [`@lingc-sun/mcp-abap-adt`](https://www.npmjs.com/package/@lingc-sun/mcp-abap-adt). Forked from [mario-andreschak/mcp-abap-abap-adt-api](https://github.com/mario-andreschak/mcp-abap-abap-adt-api), which in turn builds on [marcellourbani/abap-adt-api](https://github.com/marcellourbani/abap-adt-api).
 
@@ -8,6 +10,7 @@ Published on npm as [`@lingc-sun/mcp-abap-adt`](https://www.npmjs.com/package/@l
 
 - Node.js `^22.22.2` or `^24.15.0`
 - An SAP system with ADT (`/sap/bc/adt`) active in SICF and a user with the corresponding ADT authorizations
+- For the `zadt_*` tools only: the ZADT-API service (`/sap/bc/zadt_api`) active in SICF. Without it the other tools work; the `zadt_*` tools fail with the service's own error.
 
 ## Installation
 
@@ -149,7 +152,7 @@ For an authorized read-only deployment canary against a real system, set `SAP_LI
 
 ## Tool catalog
 
-129 domain tools plus the two built-ins `healthcheck` and `readResultPage`:
+133 domain tools plus the two built-ins `healthcheck` and `readResultPage`:
 
 - **Objects:** `searchObject`, `findObjectPath`, `createObject`, `validateNewObject`, `deleteObject`, `objectStructure`, `objectTypes`, `nodeContents`, `revisions`, `inactiveObjects`, `classComponents`, `classIncludes`, `codeCompletion`…
 - **Source:** `getObjectSource`, `setObjectSource`, `downloadObjectSource`, `syntaxCheckCode`, `prettyPrinter`, `fixProposals`, `fixEdits`
@@ -160,7 +163,10 @@ For an authorized read-only deployment canary against a real system, set `SAP_LI
 - **Debugging:** `debuggerListen`, breakpoints, stepping, variables, stack
 - **Refactoring:** `extractMethod*`, `rename*`, usage references
 - **Git:** `gitCreateRepo`, `gitPullRepo`, `stageRepo`, `pushRepo`, `checkRepo`…
-- **Session:** `login`, `logout`, `dropSession`, `reentranceTicket`, `healthcheck`
+- **Session:** `login`, `logout`, `dropSession`, `reentranceTicket`
+- **ZADT:** `zadt_probe`, `zadt_discovery`, `zadt_get_textelements`, `zadt_set_textelements`
+
+`healthcheck` and `readResultPage` are built in and not part of the 133.
 
 ## Custom instruction
 
