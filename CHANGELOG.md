@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.4.1] - 2026-12-04
+- Security: updated the dependencies `npm audit` reported against 1.4.0.
+  `@modelcontextprotocol/server` 2.0.0 -> 2.4.0 (four advisories about the
+  HTTP transports: messages delivered across clients, memory exhaustion
+  during validation, bearer tokens issued for another service, unlimited
+  request body and batch length; this server only serves over stdio, so
+  none of them was reachable here), `zod` 4.5.4 -> 4.6.7 (memory exhaustion
+  on oversized constrained collections; zod validates the tool arguments
+  an MCP client sends), `fast-xml-parser` 5.11.1 -> 5.12.1 (quadratic CPU
+  time on malformed input; only SAP responses are parsed). The client used
+  by the tests moves with the server, and its `cross-spawn` resolves to
+  7.1.2 (command injection on Windows, development dependency only).
+  No tool, parameter or result changed.
+- `verify:package` audits against registry.npmjs.org whatever the machine's
+  default registry is, and fails when the audit cannot run. On a machine
+  whose default registry is a mirror without an audit endpoint, the check
+  used to report a pass without auditing anything.
+
 ## [1.4.0] - 2026-12-04
 - New `zadt_*` tools for the ZADT-API polyfill service (`/sap/bc/zadt_api`),
   which covers gaps in the standard ADT REST API: `zadt_probe`,
