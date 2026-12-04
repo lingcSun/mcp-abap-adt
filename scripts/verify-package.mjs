@@ -46,19 +46,24 @@ try {
     process.execPath,
     path.join(base, pkg.bin["mcp-abap-adt"]),
   ]);
-  // Mirror registries (npmmirror etc.) don't implement the audit endpoint;
-  // that's an environment limitation, not a security finding.
-  const audit = spawnSync(process.execPath, [npm, "audit", "--omit=dev"], {
-    cwd: dir,
-    encoding: "utf8",
-    timeout: 120000,
-  });
-  const unsupportedAudit = /not implemented|audit endpoint returned an error/i.test(
-    audit.stderr || "",
+  // Audit against the public registry whatever the machine's default
+  // registry is: mirror registries (npmmirror etc.) don't implement the
+  // audit endpoint, and an audit that cannot run must not read as a pass.
+  const audit = spawnSync(
+    process.execPath,
+    [npm, "audit", "--omit=dev", "--registry", "https://registry.npmjs.org"],
+    {
+      cwd: dir,
+      encoding: "utf8",
+      timeout: 120000,
+    },
   );
-  if (audit.status !== 0 && !unsupportedAudit)
-    throw new Error(audit.stderr || audit.stdout);
-  console.log("Installed production ABAP API tarball passed; audit0");
+  if (audit.error) throw audit.error;
+  if (audit.status !== 0)
+    throw new Error(audit.stderr || audit.stdout || "npm audit failed");
+  console.log(
+    "Installed production ABAP API tarball passed; audit 0 vulnerabilities",
+  );
 } finally {
   await rm(dir, { recursive: true, force: true });
 }
