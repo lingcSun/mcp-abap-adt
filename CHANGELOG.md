@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.4.0] - 2026-12-04
+- New `zadt_*` tools for the ZADT-API polyfill service (`/sap/bc/zadt_api`),
+  which covers gaps in the standard ADT REST API: `zadt_probe`,
+  `zadt_discovery`, `zadt_get_textelements` and `zadt_set_textelements`
+  (program text elements). They never call `/sap/bc/adt`; locking and
+  activating the program stay with the ADT tools, and they run in the same
+  SAP session as the ADT tools, so a lock taken through `lock` is valid for
+  `zadt_set_textelements`. The service must be active in SICF; without it the
+  other tools are unaffected and a `zadt_*` call fails with the service's
+  status. 133 domain tools plus `healthcheck` and `readResultPage`.
+- `@lingc-sun/abap-adt-api` ^8.4.3 -> ^10.1.3. The library now requires
+  Node.js 20.19.5+ or 22.15+ (this server already required 22.22.2+ or
+  24.15+) and is built on Effect instead of fp-ts/io-ts/axios. Requests
+  still go through this server's own HTTP client, so the transport change
+  does not reach SAP traffic. Input contracts of `atcRequestExemption.proposal`,
+  `debuggerSetBreakpoints.breakpoints` and `debuggerDeleteBreakpoints.breakpoint`
+  follow the library's types; no tool was removed and no parameter count changed.
+- New dependency `@lingc-sun/abap-zadt-api` ^0.1.0. Both libraries are now
+  installed from npm instead of sibling checkouts.
+- `healthcheck` reports the tool count instead of a fixed number, and
+  `zadtConfigured` next to `sapConfigured`.
+
 ## [1.3.0] - 2026-09-19
 - `syntaxCheckCode`: new `filePath` parameter reads the source from a local
   file (for large files, bypassing the client context); mutually exclusive
