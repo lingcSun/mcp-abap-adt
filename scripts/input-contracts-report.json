@@ -46,7 +46,7 @@
     "field": "proposal",
     "method": "atcRequestExemption",
     "parameter": "proposal",
-    "type": "AtcProposal"
+    "type": "{ finding: string | { uri: string; type: string; name: string; location: string; processor: string; lastChangedBy: string; priority: number; checkId: string; checkTitle: string; messageId: string; ... 5 more ...; quickfixes?: { ...; } | undefined; }; ... 12 more ...; validUntil?: string | undefined; }"
   },
   {
     "tool": "isProposalMessage",

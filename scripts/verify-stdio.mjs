@@ -99,8 +99,8 @@ export async function verify(
         send("notifications/initialized", {}, null);
       }
       const catalog = (await request("tools/list", {}, 2)).result;
-      // 129 handler tools (126 upstream + 3 new) + healthcheck + initialize
-      assert.equal(catalog.tools.length, 131);
+      // 133 handler tools (126 upstream + 3 new + 4 ZADT) + healthcheck + readResultPage
+      assert.equal(catalog.tools.length, 135);
       if (era === "modern") {
         assert.equal(catalog.resultType, "complete");
         assert.ok("ttlMs" in catalog && "cacheScope" in catalog);
@@ -185,7 +185,7 @@ export async function verify(
         stderr,
       );
       console.log(
-        `${era}: actual131tool catalog, SAP workflow/errors/ID0/EOF passed (offline=${offline})`,
+        `${era}: actual135tool catalog, SAP workflow/errors/ID0/EOF passed (offline=${offline})`,
       );
     } finally {
       clearTimeout(deadline);

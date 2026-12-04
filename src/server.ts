@@ -1,6 +1,7 @@
 import { CompatibleAdtClient } from "./lib/adt-client.js";
 import { McpServer } from "@modelcontextprotocol/server";
 import { ADTClient, session_types } from "@lingc-sun/abap-adt-api";
+import { ZadtClient } from "@lingc-sun/abap-zadt-api";
 import { z } from "zod";
 import { createHandlers } from "./handlers/registry.js";
 import { SourceCache } from "./lib/sourceCache.js";
@@ -9,7 +10,7 @@ import { BoundedHttpClient, requestContext } from "./lib/http.js";
 import { ErrorCode, McpError, safeError } from "./lib/errors.js";
 import { toolSchema } from "./schema.js";
 const mutations = new Set(
-  `login logout dropSession createTransport setTransportsConfig createTransportsConfig transportDelete transportRelease transportSetOwner transportAddUser lock unLock setObjectSource deleteObject activateObjects activateByName createObject runClass createTestInclude setPrettyPrinterSetting gitCreateRepo gitPullRepo gitUnlinkRepo stageRepo pushRepo switchRepoBranch publishServiceBinding unPublishServiceBinding debuggerListen debuggerDeleteListener debuggerSetBreakpoints debuggerDeleteBreakpoints debuggerAttach debuggerSaveSettings debuggerStep debuggerGoToStack debuggerSetVariableValue renameExecute createAtcRun atcRequestExemption atcChangeContact tracesSetParameters tracesCreateConfiguration tracesDeleteConfiguration tracesDelete extractMethodExecute unitTestRun unitTestEvaluation`.split(
+  `login logout dropSession createTransport setTransportsConfig createTransportsConfig transportDelete transportRelease transportSetOwner transportAddUser lock unLock setObjectSource deleteObject activateObjects activateByName createObject runClass createTestInclude setPrettyPrinterSetting gitCreateRepo gitPullRepo gitUnlinkRepo stageRepo pushRepo switchRepoBranch publishServiceBinding unPublishServiceBinding debuggerListen debuggerDeleteListener debuggerSetBreakpoints debuggerDeleteBreakpoints debuggerAttach debuggerSaveSettings debuggerStep debuggerGoToStack debuggerSetVariableValue renameExecute createAtcRun atcRequestExemption atcChangeContact tracesSetParameters tracesCreateConfiguration tracesDeleteConfiguration tracesDelete extractMethodExecute unitTestRun unitTestEvaluation zadt_set_textelements`.split(
     " ",
   ),
 );
@@ -41,6 +42,7 @@ export class Runtime {
   readonly handlers;
   readonly tools;
   readonly client?: ADTClient;
+  readonly zadt?: ZadtClient;
   readonly secrets: string[];
   readonly timeoutMs: number;
   private active?: { abort: AbortController; done: Promise<unknown> };
@@ -93,8 +95,21 @@ export class Runtime {
         { keepAlive: false },
       );
       this.client.stateful = session_types.stateful;
+      // Same Dialog session as ADT: ZADT requests go through the client's
+      // icfRequest (login, CSRF token, cookies, stateful context), so a lock
+      // taken through ADT is valid for ZADT. ZadtClient keeps paths on
+      // /sap/bc/zadt_api.
+      const adt = this.client;
+      this.zadt = new ZadtClient({
+        session: {
+          request: (url, config) => adt.icfRequest(url, config),
+        },
+        client: env.SAP_CLIENT,
+        language: env.SAP_LANGUAGE,
+        timeoutMs: this.timeoutMs,
+      });
     }
-    this.handlers = createHandlers(this.client, this.cache);
+    this.handlers = createHandlers(this.client, this.cache, this.zadt);
     this.tools = this.handlers.flatMap((handler) =>
       handler
         .getTools()
@@ -121,9 +136,10 @@ export class Runtime {
       return textResult({
         status: "ready",
         sapConfigured: !!this.client,
+        zadtConfigured: !!this.zadt,
         sapConnectionVerified: false,
         sessionRecoveryRequired: this.recoveryRequired,
-        tools: 128,
+        tools: this.tools.length,
       });
     if (name === "readResultPage")
       return textResult(

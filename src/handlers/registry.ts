@@ -23,11 +23,14 @@ import { AtcHandlers } from "./AtcHandlers.js";
 import { TraceHandlers } from "./TraceHandlers.js";
 import { RefactorHandlers } from "./RefactorHandlers.js";
 import { RevisionHandlers } from "./RevisionHandlers.js";
+import { ZadtHandlers } from "./ZadtHandlers.js";
 import type { ADTClient } from "@lingc-sun/abap-adt-api";
+import type { ZadtClient } from "@lingc-sun/abap-zadt-api";
 import { SourceCache } from "../lib/sourceCache.js";
 export function createHandlers(
   client: ADTClient | undefined,
   cache: SourceCache,
+  zadt?: ZadtClient,
 ) {
   return [
     new AuthHandlers(client, cache),
@@ -55,5 +58,6 @@ export function createHandlers(
     new TraceHandlers(client, cache),
     new RefactorHandlers(client, cache),
     new RevisionHandlers(client, cache),
+    new ZadtHandlers(client, cache, zadt),
   ];
 }

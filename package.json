@@ -49,7 +49,8 @@
     "node": "^22.22.2 || ^24.15.0"
   },
   "dependencies": {
-    "@lingc-sun/abap-adt-api": "^8.4.3",
+    "@lingc-sun/abap-adt-api": "^10.1.3",
+    "@lingc-sun/abap-zadt-api": "^0.1.0",
     "@modelcontextprotocol/server": "2.0.0",
     "dotenv": "17.3.1",
     "fast-xml-parser": "5.11.1",

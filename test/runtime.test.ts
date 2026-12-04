@@ -126,13 +126,12 @@ export async function fixture(timeout = 2000) {
     },
   };
 }
-test("all129 handlers register with current SDK and missing config remains discoverable", async () => {
+test("all133 handlers register with current SDK and missing config remains discoverable", async () => {
   const r = new Runtime({});
   const s = createServer(r);
-  // 126 upstream tools + 3 new tools (downloadObjectSource,
-  // setDataElementProperties, setDomainProperties)
-  assert.equal(r.tools.length, 129);
-  assert.equal(new Set(r.tools.map((t) => t.definition.name)).size, 129);
+  // 129 prior + 4 ZADT tools (probe/discovery/get/set textelements).
+  assert.equal(r.tools.length, 133);
+  assert.equal(new Set(r.tools.map((t) => t.definition.name)).size, 133);
   assert.equal(decode(await r.invoke("healthcheck", {})).sapConfigured, false);
   await assert.rejects(r.invoke("login", {}), /Configure SAP/);
   await r.close();
